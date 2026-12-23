@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Page Script Inserter
  * Description: Add named HTML or script snippets to the head or footer of selected pages.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Carlos Martínez Romero
@@ -18,8 +18,10 @@ namespace CarlosMR\cmr_page_snippets;
 defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', static function () {
-    // Bundled Spanish translations also work in standalone ZIP installs.
-    load_plugin_textdomain( 'page-script-inserter', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+    // WordPress 6.8+ discovers Domain Path. Older standalone ZIPs need an es_ES fallback.
+    if ( version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) || 'es_ES' !== determine_locale() ) return;
+    if ( is_textdomain_loaded( 'page-script-inserter' ) || is_readable( WP_LANG_DIR . '/plugins/page-script-inserter-es_ES.mo' ) ) return;
+    load_textdomain( 'page-script-inserter', __DIR__ . '/languages/page-script-inserter-es_ES.mo' );
 }, 0 );
 
 function allowed() {
@@ -36,7 +38,11 @@ add_action( 'admin_menu', static function () {
         if ( ! allowed() ) return;
         $o = options();
         echo '<div class="wrap"><h1>Page Script Inserter</h1>';
-        if ( isset( $_GET['saved'] ) ) echo '<div class="notice notice-success"><p>' . esc_html( __('Saved.', 'page-script-inserter') ) . '</p></div>';
+        $notice = 'cmr_page_snippets_saved_' . get_current_user_id();
+        if ( get_transient( $notice ) ) {
+            delete_transient( $notice );
+            echo '<div class="notice notice-success"><p>' . esc_html( __('Saved.', 'page-script-inserter') ) . '</p></div>';
+        }
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="cmr_page_snippets">';
         wp_nonce_field( 'cmr_page_snippets' );
         echo '<p>' . esc_html( __('Trusted HTML or JavaScript only. Active code runs on public pages.', 'page-script-inserter') ) . '</p>';
@@ -77,8 +83,11 @@ add_action( 'admin_post_cmr_page_snippets', static function () {
         }
         $next[] = array( 'name' => $name, 'ids' => $ids, 'area' => 'footer' === $row['area'] ? 'footer' : 'head', 'code' => $code, 'active' => isset( $row['active'] ) );
     }
-    update_option( 'cmr_page_snippets', $next, false );
-    wp_safe_redirect( admin_url( 'options-general.php?page=cmr-page-snippets&saved=1' ) );
+    if ( ! update_option( 'cmr_page_snippets', $next, false ) && get_option( 'cmr_page_snippets' ) !== $next ) {
+        wp_die( esc_html( __('Could not save settings.', 'page-script-inserter') ) );
+    }
+    set_transient( 'cmr_page_snippets_saved_' . get_current_user_id(), 1, MINUTE_IN_SECONDS );
+    wp_safe_redirect( admin_url( 'options-general.php?page=cmr-page-snippets' ) );
     exit;
 } );
 
