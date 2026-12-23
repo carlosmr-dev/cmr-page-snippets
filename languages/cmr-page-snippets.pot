@@ -1,0 +1,38 @@
+msgid ""
+msgstr "Project-Id-Version: cmr-page-snippets 0.1.0\nContent-Type: text/plain; charset=UTF-8\nLanguage: es_ES\nPlural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Check name, code and IDs."
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Footer"
+msgstr ""
+
+msgid "Head"
+msgstr ""
+
+msgid "Location"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New snippet"
+msgstr ""
+
+msgid "Page snippets"
+msgstr ""
+
+msgid "Post or page IDs, comma separated. Empty for all."
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Saved."
+msgstr ""
+
+msgid "Trusted HTML or JavaScript only. Active code runs on public pages."
+msgstr ""
