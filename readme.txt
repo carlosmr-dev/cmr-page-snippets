@@ -1,4 +1,4 @@
-=== CMR Page Snippets ===
+=== Page Script Inserter ===
 Contributors: carlosmr96
 Donate link: https://www.paypal.me/carlosmr96/5
 Tags: header, footer, snippets

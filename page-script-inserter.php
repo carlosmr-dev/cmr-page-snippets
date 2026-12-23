@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: CMR Page Snippets
+ * Plugin Name: Page Script Inserter
  * Description: Add named HTML or script snippets to the head or footer of selected pages.
  * Version: 1.0.0
  * Requires at least: 6.0
@@ -9,7 +9,7 @@
  * Author URI: https://carlosmr.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: cmr-page-snippets
+ * Text Domain: page-script-inserter
  * Domain Path: /languages
  */
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', static function () {
     // Bundled Spanish translations also work in standalone ZIP installs.
-    load_plugin_textdomain( 'cmr-page-snippets', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+    load_plugin_textdomain( 'page-script-inserter', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }, 0 );
 
 function allowed() {
@@ -32,25 +32,25 @@ function options() {
 
 add_action( 'admin_menu', static function () {
     if ( ! allowed() ) return;
-    add_options_page( 'CMR Page Snippets', __('Page snippets', 'cmr-page-snippets'), 'manage_options', 'cmr-page-snippets', static function () {
+    add_options_page( 'Page Script Inserter', __('Page snippets', 'page-script-inserter'), 'manage_options', 'cmr-page-snippets', static function () {
         if ( ! allowed() ) return;
         $o = options();
-        echo '<div class="wrap"><h1>CMR Page Snippets</h1>';
-        if ( isset( $_GET['saved'] ) ) echo '<div class="notice notice-success"><p>' . esc_html( __('Saved.', 'cmr-page-snippets') ) . '</p></div>';
+        echo '<div class="wrap"><h1>Page Script Inserter</h1>';
+        if ( isset( $_GET['saved'] ) ) echo '<div class="notice notice-success"><p>' . esc_html( __('Saved.', 'page-script-inserter') ) . '</p></div>';
         echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="cmr_page_snippets">';
         wp_nonce_field( 'cmr_page_snippets' );
-        echo '<p>' . esc_html( __('Trusted HTML or JavaScript only. Active code runs on public pages.', 'cmr-page-snippets') ) . '</p>';
+        echo '<p>' . esc_html( __('Trusted HTML or JavaScript only. Active code runs on public pages.', 'page-script-inserter') ) . '</p>';
         $o[] = array();
         foreach ( $o as $i => $item ) {
             $row = $item + array( 'name' => '', 'area' => 'head', 'ids' => '', 'code' => '', 'active' => false );
             $key = 'rows[' . absint( $i ) . ']';
-            echo '<details class="card"><summary>' . esc_html( $row['name'] ?: __('New snippet', 'cmr-page-snippets') ) . '</summary>';
-            echo '<p><label>' . esc_html( __('Name', 'cmr-page-snippets') ) . ' <input name="' . esc_attr( $key ) . '[name]" value="' . esc_attr( $row['name'] ) . '"></label> ';
-            echo '<select aria-label="' . esc_attr( __('Location', 'cmr-page-snippets') ) . '" name="' . esc_attr( $key ) . '[area]"><option value="head">' . esc_html( __('Head', 'cmr-page-snippets') ) . '</option><option value="footer"' . selected( $row['area'], 'footer', false ) . '>' . esc_html( __('Footer', 'cmr-page-snippets') ) . '</option></select></p>';
-            echo '<label>' . esc_html( __('Post or page IDs, comma separated. Empty for all.', 'cmr-page-snippets') ) . '<input class="widefat" name="' . esc_attr( $key ) . '[ids]" value="' . esc_attr( $row['ids'] ) . '"></label>';
+            echo '<details class="card"><summary>' . esc_html( $row['name'] ?: __('New snippet', 'page-script-inserter') ) . '</summary>';
+            echo '<p><label>' . esc_html( __('Name', 'page-script-inserter') ) . ' <input name="' . esc_attr( $key ) . '[name]" value="' . esc_attr( $row['name'] ) . '"></label> ';
+            echo '<select aria-label="' . esc_attr( __('Location', 'page-script-inserter') ) . '" name="' . esc_attr( $key ) . '[area]"><option value="head">' . esc_html( __('Head', 'page-script-inserter') ) . '</option><option value="footer"' . selected( $row['area'], 'footer', false ) . '>' . esc_html( __('Footer', 'page-script-inserter') ) . '</option></select></p>';
+            echo '<label>' . esc_html( __('Post or page IDs, comma separated. Empty for all.', 'page-script-inserter') ) . '<input class="widefat" name="' . esc_attr( $key ) . '[ids]" value="' . esc_attr( $row['ids'] ) . '"></label>';
             echo '<p><label>HTML<textarea class="widefat code" rows="6" name="' . esc_attr( $key ) . '[code]">' . esc_textarea( $row['code'] ) . '</textarea></label></p>';
-            echo '<label><input type="checkbox" name="' . esc_attr( $key ) . '[active]" ' . checked( $row['active'], true, false ) . '>' . esc_html( __('Enabled', 'cmr-page-snippets') ) . '</label> ';
-            if ( $item ) echo '<label><input type="checkbox" name="' . esc_attr( $key ) . '[remove]">' . esc_html( __('Remove', 'cmr-page-snippets') ) . '</label>';
+            echo '<label><input type="checkbox" name="' . esc_attr( $key ) . '[active]" ' . checked( $row['active'], true, false ) . '>' . esc_html( __('Enabled', 'page-script-inserter') ) . '</label> ';
+            if ( $item ) echo '<label><input type="checkbox" name="' . esc_attr( $key ) . '[remove]">' . esc_html( __('Remove', 'page-script-inserter') ) . '</label>';
             echo '</details>';
         }
         echo '<input type="hidden" name="complete" value="1">';
@@ -73,7 +73,7 @@ add_action( 'admin_post_cmr_page_snippets', static function () {
         $ids = trim( $row['ids'] ?? '' );
         if ( '' === $code && '' === $name ) continue;
         if ( ! $name || ! $code || ( $ids && ! preg_match( '/^[1-9][0-9]*(?:\s*,\s*[1-9][0-9]*)*$/D', $ids ) ) || '0' === $ids ) {
-            wp_die( esc_html( __('Check name, code and IDs.', 'cmr-page-snippets') ) );
+            wp_die( esc_html( __('Check name, code and IDs.', 'page-script-inserter') ) );
         }
         $next[] = array( 'name' => $name, 'ids' => $ids, 'area' => 'footer' === $row['area'] ? 'footer' : 'head', 'code' => $code, 'active' => isset( $row['active'] ) );
     }
